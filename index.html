@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบฟอร์มสรุปผลการเข้ารับการอบรมหลักสูตรภายนอก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --chrome:#ffffff; --text:#1d2433; --muted:#5b6578; --accent:#1f4e9c; --accent-text:#ffffff; --line:#c9d1df; --warn-bg:#fff6dc; --warn-text:#6b4e00;
+  --font:"TH Sarabun New","THSarabunNew","TH SarabunPSK","THSarabunPSK","Sarabun",sans-serif;
+  --fs:16pt;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#12161f; --chrome:#1c2230; --text:#e6e9f0; --muted:#98a2b8; --accent:#6c9cf0; --accent-text:#0d1526; --line:#344059; --warn-bg:#3a3014; --warn-text:#f1d98a; }
+}
+:root[data-theme="dark"]{ --bg:#12161f; --chrome:#1c2230; --text:#e6e9f0; --muted:#98a2b8; --accent:#6c9cf0; --accent-text:#0d1526; --line:#344059; --warn-bg:#3a3014; --warn-text:#f1d98a; }
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15pt;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--chrome);z-index:30;}
+
+/* ---------- toolbar ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--chrome);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;}
+.bar .ttl{font-weight:700;margin-right:auto;font-size:14pt;}
+button.btn{font-family:var(--font);font-size:13pt;border:1px solid var(--line);background:var(--chrome);color:var(--text);padding:4px 14px;border-radius:8px;cursor:pointer;}
+button.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700;}
+button.btn:disabled{opacity:.6;cursor:wait;}
+.note{max-width:794px;margin:10px auto 0;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn-text);font-size:13pt;line-height:1.25;}
+.note[hidden]{display:none;}
+.status{max-width:794px;margin:8px auto 0;padding:0 12px;font-size:13pt;color:var(--muted);min-height:1.2em;text-align:center;}
+
+/* ---------- paper (always light, like the printed form) ---------- */
+.paper-wrap{padding:12px;}
+.sheet{width:100%;max-width:794px;margin:0 auto;background:#fff;color:#000;padding:48px;box-shadow:0 2px 16px rgba(0,0,0,.18);font-family:var(--font);font-size:var(--fs);line-height:1.12;}
+.sheet.narrow{padding:20px 14px;}
+.sheet h1{font-size:calc(var(--fs) + 2pt);text-align:center;margin:0;font-weight:700;line-height:1.15;}
+.sheet .sub{text-align:center;margin:0 0 6px;line-height:1.15;}
+.sheet h2{font-size:var(--fs);font-weight:700;background:#D9E2F3;margin:10px 0 4px;padding:1px 4px;line-height:1.15;}
+.sheet h3{font-size:var(--fs);font-weight:700;margin:8px 0 3px;line-height:1.15;}
+.sheet p{margin:0;}
+.blk{margin:0;}
+.line-q{margin:8px 0 3px;font-weight:700;}
+.opts{display:inline;}
+
+table{border-collapse:collapse;width:100%;table-layout:fixed;}
+td,th{border:1px solid #808080;padding:1px 5px;vertical-align:middle;text-align:left;font-weight:400;overflow-wrap:anywhere;line-height:1.12;}
+th{background:#F2F2F2;text-align:center;font-weight:700;}
+td.lab{font-weight:700;}
+tr{break-inside:avoid;}
+
+/* fillable fields */
+.fld,.sheet textarea{display:block;width:100%;font:inherit;line-height:1.12;color:#0b2a6b;background:#f3f7ff;border:0;border-bottom:1px dotted #7d93c4;border-radius:0;padding:1px 3px;margin:0;outline:none;resize:none;overflow:hidden;}
+.fld:focus,.sheet textarea:focus{background:#e4eeff;border-bottom-color:#1f4e9c;}
+.box{border:1px solid #808080;padding:0;margin:0;}
+.box textarea{min-height:80px;border-bottom:0;}
+td .fld{min-height:1.4em;}
+td.cell-ta{padding:0;}
+td.cell-ta textarea{min-height:34px;border-bottom:0;}
+.val{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.12em;}
+.box .val{padding:2px 5px;min-height:62px;}
+td.cell-ta .val{padding:1px 5px;min-height:26px;}
+td .val{min-height:1.12em;}
+
+/* checkboxes / radios (custom, font independent) */
+label.opt{position:relative;display:inline-flex;align-items:baseline;gap:4px;margin-right:12px;cursor:pointer;white-space:nowrap;}
+label.opt input{position:absolute;opacity:0;width:1px;height:1px;}
+.bx{display:inline-block;width:.78em;height:.78em;border:1.4px solid #000;border-radius:1px;position:relative;top:.06em;flex:none;background:#fff;}
+.bx.on::after{content:"";position:absolute;top:1.5px;left:1.5px;right:1.5px;bottom:1.5px;background:#000;}
+label.opt input:focus-visible + .bx{outline:2px solid #1f4e9c;outline-offset:1px;}
+.bx.rd{border-radius:50%;}
+.bx.rd.on::after{border-radius:50%;}
+td.rate{text-align:center;}
+td.rate label.opt{margin:0;justify-content:center;width:100%;padding:3px 0;}
+.opts-wrap{display:block;}
+.opts-wrap label.opt{white-space:normal;}
+
+.fld.invalid,.sheet textarea.invalid{background:#ffe3e0;border-bottom:1px solid #c0392b;outline:2px solid #e06b5f;}
+h3.invalid,td.invalid,p.invalid,div.invalid{background:#ffe3e0;outline:2px solid #e06b5f;}
+tr.invalid td{background:#ffe3e0;}
+.hint{max-width:794px;margin:8px auto 0;padding:0 12px;font-size:13pt;color:var(--muted);text-align:center;}
+.cnt{text-align:right;font-size:calc(var(--fs) - 3pt);color:#5b6578;padding:0 6px 1px;line-height:1.1;background:#fff;}
+.cnt.full{color:#c0392b;font-weight:700;}
+.rowtools{display:flex;gap:8px;margin:5px 0 0;}
+.rowtools button{font-family:var(--font);font-size:12pt;border:1px dashed #7d93c4;background:#f3f7ff;color:#1f4e9c;border-radius:6px;padding:1px 10px;cursor:pointer;}
+
+.signline{display:flex;gap:10px;align-items:flex-end;margin-top:10px;}
+.signline .g{display:flex;gap:6px;align-items:flex-end;}
+.signline .g1{flex:1.6;}
+.signline .g2{flex:1;}
+.signline .g span{white-space:nowrap;}
+
+/* narrow (phone) layout for the on-screen form only */
+.sheet.narrow table.t1, .sheet.narrow table.t1 tbody, .sheet.narrow table.t1 tr, .sheet.narrow table.t1 td{display:block;width:100%;}
+.sheet.narrow table.t1 td.lab{border-bottom:0;background:#F2F2F2;}
+.sheet.narrow table.t1 td{border-top:0;}
+.sheet.narrow table.t1 tr{border-top:1px solid #808080;}
+.sheet.narrow .signline{flex-direction:column;align-items:stretch;}
+.sheet.narrow th:first-child,.sheet.narrow td.rlab{font-size:calc(var(--fs) - 1.5pt);}
+
+/* PDF / print mode (fixed A4 content width, static text) */
+.sheet.pdf{width:698px;max-width:none;margin:0;padding:0;box-shadow:none;}
+.sheet.pdf .no-pdf{display:none !important;}
+.sheet.pdf .bx.on::after{display:none;}
+.sheet.pdf .bx .fill{position:absolute;top:1.5px;left:1.5px;right:1.5px;bottom:1.5px;background:#000;}
+.sheet.pdf .bx.rd .fill{border-radius:50%;}
+.sheet.pdf table{width:calc(100% - 4px);margin:2px;}
+.sheet.pdf .box{margin:2px;}
+.sheet.pdf td,.sheet.pdf th{border-width:1.5px;}
+
+#printHost{display:none;}
+@page{size:A4;margin:12.7mm;}
+@media print{
+  html,body{background:#fff !important;}
+  body > *:not(#printHost){display:none !important;}
+  body::before{display:none;}
+  #printHost{display:block;}
+  .sheet.pdf{width:auto;}
+  .sheet.pdf .blk, .sheet.pdf tr{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <span class="ttl">ระบบกรอกแบบฟอร์มสรุปผลการอบรม</span>
+  <button class="btn" id="btnClear" type="button">ล้างแบบฟอร์ม</button>
+  <button class="btn" id="btnPrint" type="button">พิมพ์</button>
+  <button class="btn primary" id="btnPdf" type="button">ส่งออกเป็น PDF</button>
+</div>
+<div class="note" id="fontNote" hidden></div>
+<div class="hint">กรุณากรอกข้อมูลให้ครบทุกช่องก่อนส่งออก PDF หรือพิมพ์</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<div class="paper-wrap">
+<div class="sheet" id="sheet">
+
+  <h1>แบบฟอร์มสรุปผลการเข้ารับการอบรมหลักสูตรภายนอก</h1>
+  <p class="sub">กองบริหารทรัพยากรบุคคล กรมบังคับคดี &nbsp;|&nbsp; ส่งภายใน 15 (วันทำการ) หลังเสร็จสิ้นการอบรม</p>
+
+  <div class="blk">
+    <h2>ส่วนที่ 1 ข้อมูลทั่วไป</h2>
+    <table class="t1">
+      <colgroup><col style="width:18.15%"><col style="width:31.85%"><col style="width:18.15%"><col style="width:31.85%"></colgroup>
+      <tr>
+        <td class="lab">ชื่อ - สกุล</td><td><input class="fld" data-k="name" type="text" autocomplete="name" aria-label="ชื่อ - สกุล"></td>
+        <td class="lab">ตำแหน่ง</td><td><input class="fld" data-k="position" type="text" aria-label="ตำแหน่ง"></td>
+      </tr>
+      <tr>
+        <td class="lab">ประเภท</td><td><input class="fld" data-k="type" type="text" placeholder="เช่น ข้าราชการ พนักงานราชการ เป็นต้น" aria-label="ประเภท"></td>
+        <td class="lab">สังกัด</td><td><input class="fld" data-k="unit" type="text" aria-label="สังกัด"></td>
+      </tr>
+      <tr>
+        <td class="lab">หน่วยงานผู้จัด</td><td><input class="fld" data-k="organizer" type="text" aria-label="หน่วยงานผู้จัด"></td>
+        <td class="lab">ชื่อหลักสูตร</td><td><input class="fld" data-k="course" type="text" aria-label="ชื่อหลักสูตร"></td>
+      </tr>
+      <tr>
+        <td class="lab">รูปแบบ</td>
+        <td>
+          <label class="opt"><input type="radio" name="format" data-k="format" value="Onsite"><span class="bx rd"></span>Onsite</label>
+          <label class="opt"><input type="radio" name="format" data-k="format" value="Online"><span class="bx rd"></span>Online</label>
+          <label class="opt"><input type="radio" name="format" data-k="format" value="Hybrid"><span class="bx rd"></span>Hybrid</label>
+        </td>
+        <td class="lab">วันที่เข้ารับการอบรม</td><td><input class="fld" data-k="date" type="text" placeholder="เช่น 10-12 ธ.ค. 2569" aria-label="วันที่เข้ารับการอบรม"></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="blk">
+    <h2>ส่วนที่ 2 สาระสำคัญของหลักสูตร</h2>
+    <h3 style="margin-top:4px">2.1 สรุปสาระสำคัญ</h3>
+    <table class="t2" id="topicTable">
+      <colgroup><col style="width:24.8%"><col style="width:75.2%"></colgroup>
+      <thead><tr><th>หัวข้อที่อบรม</th><th>สาระสำคัญ (5 - 10 บรรทัด)</th></tr></thead>
+      <tbody id="topicBody"></tbody>
+    </table>
+    <div class="rowtools no-pdf">
+      <button type="button" id="addRow">+ เพิ่มหัวข้อ</button>
+      <button type="button" id="delRow">− ลบแถวล่างสุด</button>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>2.2 กรณีศึกษา/แนวคิด/เครื่องมือที่น่าสนใจ</h3>
+    <div class="box"><textarea data-k="case" aria-label="2.2 กรณีศึกษา แนวคิด เครื่องมือที่น่าสนใจ"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h2>ส่วนที่ 3 ถอดบทเรียน</h2>
+    <h3 style="margin-top:4px">3.1 ความรู้/ทักษะใหม่ที่ได้รับ (อย่างน้อย 3 ข้อ)</h3>
+    <div class="box"><textarea data-k="learn" aria-label="3.1 ความรู้ ทักษะใหม่ที่ได้รับ"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h3>3.2 หัวข้อ/รายวิชา/แนวคิด ที่ประทับใจที่สุด พร้อมเหตุผล</h3>
+    <div class="box"><textarea data-k="impress" aria-label="3.2 หัวข้อ รายวิชา แนวคิด ที่ประทับใจที่สุด"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h3>3.3 เมื่อเทียบกับความรู้เดิม:
+      <span class="opts" style="font-weight:400">
+        <label class="opt" style="margin-left:6px"><input type="radio" name="prior" data-k="prior" value="ใหม่ทั้งหมด"><span class="bx rd"></span>ใหม่ทั้งหมด</label>
+        <label class="opt"><input type="radio" name="prior" data-k="prior" value="ต่อยอดจากเดิม"><span class="bx rd"></span>ต่อยอดจากเดิม</label>
+        <label class="opt"><input type="radio" name="prior" data-k="prior" value="ทบทวนความรู้เดิม"><span class="bx rd"></span>ทบทวนความรู้เดิม</label>
+      </span>
+    </h3>
+  </div>
+
+  <div class="blk">
+    <h2>ส่วนที่ 4 การนำไปประยุกต์ใช้ (Action Plan)</h2>
+    <h3 style="margin-top:4px">4.1 สามารถนำความรู้ที่ได้รับจากการอบรมไปประยุกต์ใช้กับงานได้อย่างไร</h3>
+    <div class="box"><textarea data-k="action" aria-label="การนำความรู้ไปประยุกต์ใช้กับงาน"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h3>4.2 เนื้อหามีความเหมาะสมต่อหน่วยงาน:
+      <span class="opts" style="font-weight:400">
+        <label class="opt" style="margin-left:6px"><input type="radio" name="fit" data-k="fit" value="เหมาะสม"><span class="bx rd"></span>เหมาะสม</label>
+        <label class="opt"><input type="radio" name="fit" data-k="fit" value="ปรับบางส่วน"><span class="bx rd"></span>ปรับบางส่วน</label>
+        <label class="opt"><input type="radio" name="fit" data-k="fit" value="ยังไม่เหมาะสม"><span class="bx rd"></span>ยังไม่เหมาะสม</label>
+      </span>
+    </h3>
+  </div>
+
+  <div class="blk">
+    <h2>ส่วนที่ 5 รีวิวและประเมินหลักสูตร (1 = น้อยที่สุด, 5 = มากที่สุด)</h2>
+    <table class="t5" id="rateTable">
+      <colgroup><col style="width:50.3%"><col style="width:9.94%"><col style="width:9.94%"><col style="width:9.94%"><col style="width:9.94%"><col style="width:9.94%"></colgroup>
+      <thead><tr><th>ประเด็น</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="rateBody"></tbody>
+    </table>
+  </div>
+
+  <div class="blk">
+    <h3>5.1 จุดเด่นของหลักสูตร</h3>
+    <div class="box"><textarea data-k="strength" aria-label="5.1 จุดเด่นของหลักสูตร"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h3>5.2 ข้อเสนอแนะ</h3>
+    <div class="box"><textarea data-k="suggest" aria-label="5.2 ข้อเสนอแนะ"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h3>5.3 การแนะนำหลักสูตร:
+      <span class="opts" style="font-weight:400">
+        <label class="opt" style="margin-left:6px"><input type="radio" name="recommend" data-k="recommend" value="แนะนำอย่างยิ่ง"><span class="bx rd"></span>แนะนำอย่างยิ่ง</label>
+        <label class="opt"><input type="radio" name="recommend" data-k="recommend" value="แนะนำ"><span class="bx rd"></span>แนะนำ</label>
+        <label class="opt"><input type="radio" name="recommend" data-k="recommend" value="เฉยๆ"><span class="bx rd"></span>เฉยๆ</label>
+        <label class="opt"><input type="radio" name="recommend" data-k="recommend" value="ไม่แนะนำ"><span class="bx rd"></span>ไม่แนะนำ</label>
+      </span>
+    </h3>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin-top:2px"><span style="white-space:nowrap">กลุ่มที่เหมาะสม:</span><input class="fld" data-k="target" type="text" aria-label="กลุ่มที่เหมาะสม"></div>
+  </div>
+
+  <div class="blk">
+    <h3>5.4 หลักสูตร/หัวข้อที่อยากเข้าอบรมต่อยอด</h3>
+    <div class="box"><textarea data-k="next" aria-label="5.4 หลักสูตรหรือหัวข้อที่อยากเข้าอบรมต่อยอด"></textarea></div>
+  </div>
+
+  <div class="blk">
+    <h2>ส่วนที่ 6 เอกสารแนบและการรับรอง</h2>
+    <p><b>เอกสารแนบ:</b>
+      <label class="opt" style="margin-left:6px"><input type="checkbox" data-k="att_cert" value="เกียรติบัตร/วุฒิบัตร"><span class="bx"></span>เกียรติบัตร/วุฒิบัตร</label>
+      <label class="opt"><input type="checkbox" data-k="att_doc" value="เอกสารประกอบ/ภาพกิจกรรม"><span class="bx"></span>เอกสารประกอบ/ภาพกิจกรรม</label>
+      <label class="opt"><input type="checkbox" data-k="att_ppt" value="ไฟล์นำเสนอ"><span class="bx"></span>ไฟล์นำเสนอ</label>
+      <label class="opt"><input type="checkbox" data-k="att_none" value="ไม่มี"><span class="bx"></span>ไม่มี</label>
+    </p>
+    <div class="signline">
+      <div class="g g1"><span>ลงชื่อผู้กรอก</span><input class="fld" data-k="signer" type="text" aria-label="ลงชื่อผู้กรอก"></div>
+      <div class="g g2"><span>วันที่</span><input class="fld" data-k="signdate" type="text" aria-label="วันที่"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="printHost"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var sheet = $("#sheet");
+  var statusEl = $("#status");
+  var DRAFT_KEY = "training-summary-draft-v1";
+
+  /* ---------- fonts: prefer an installed TH Sarabun New, size 16 pt ---------- */
+  function hasFont(name){
+    try{
+      var ctx = document.createElement("canvas").getContext("2d");
+      var t = "ทดสอบภาษาไทย กขคงจ ภาษาอังกฤษ";
+      var res = false;
+      ["serif","sans-serif","monospace"].forEach(function(fb){
+        ctx.font = "40px " + fb; var a = ctx.measureText(t).width;
+        ctx.font = '40px "' + name + '", ' + fb; var b = ctx.measureText(t).width;
+        if (a !== b) res = true;
+      });
+      return res;
+    }catch(e){ return false; }
+  }
+  var thNames = ["TH Sarabun New","THSarabunNew","TH SarabunPSK","THSarabunPSK"];
+  var hasTH = thNames.some(hasFont);
+  var fontNote = $("#fontNote");
+  if (!hasTH){
+    document.documentElement.style.setProperty("--fs","13.5pt");
+    fontNote.hidden = false;
+    fontNote.textContent = "เครื่องนี้ยังไม่ได้ติดตั้งฟอนต์ TH Sarabun New จึงใช้ฟอนต์ Sarabun แทนชั่วคราวและปรับขนาดให้ใกล้เคียง 16 pt เมื่อติดตั้ง TH Sarabun New แล้วเปิดหน้านี้ใหม่ ระบบจะใช้ TH Sarabun New ขนาด 16 pt โดยอัตโนมัติ";
+  }
+
+  /* ---------- dynamic tables ---------- */
+  var topicBody = $("#topicBody");
+  var MAX_ROWS = 10, MIN_ROWS = 1;
+  function addTopicRow(){
+    var n = topicBody.children.length + 1;
+    if (n > MAX_ROWS) return null;
+    var tr = document.createElement("tr");
+    var td1 = document.createElement("td"); td1.className = "cell-ta";
+    var t1 = document.createElement("textarea"); t1.setAttribute("data-k","topic"+n); t1.setAttribute("aria-label","หัวข้อที่อบรม ข้อ "+n); t1.rows = 1;
+    td1.appendChild(t1);
+    var td2 = document.createElement("td"); td2.className = "cell-ta";
+    var t2 = document.createElement("textarea"); t2.setAttribute("data-k","summary"+n); t2.setAttribute("aria-label","สาระสำคัญ ข้อ "+n);
+    td2.appendChild(t2); limit(t2, 600);
+    tr.appendChild(td1); tr.appendChild(td2);
+    topicBody.appendChild(tr);
+    return tr;
+  }
+  function removeTopicRow(){
+    if (topicBody.children.length <= MIN_ROWS) return;
+    topicBody.removeChild(topicBody.lastElementChild);
+    save();
+  }
+  for (var i=0;i<3;i++) addTopicRow();
+  $("#addRow").addEventListener("click", function(){ addTopicRow(); autosizeAll(); save(); });
+  $("#delRow").addEventListener("click", function(){ removeTopicRow(); });
+
+  var rateItems = [
+    ["เนื้อหาตรงกับวัตถุประสงค์/ความต้องการ", false],
+    ["เนื้อหาสามารถนำมาประยุกต์กับการทำงานได้", false],
+    ["วิทยากร (ความรู้และการถ่ายทอด)", false],
+    ["กิจกรรม/การมีส่วนร่วม และสื่อประกอบ", false],
+    ["การบริหารจัดการ/สถานที่/ระบบออนไลน์", false],
+    ["ภาพรวม", true]
+  ];
+  var rateBody = $("#rateBody");
+  rateItems.forEach(function(it, idx){
+    var tr = document.createElement("tr");
+    var td = document.createElement("td"); td.className = "rlab";
+    if (it[1]) { var b = document.createElement("b"); b.textContent = it[0]; td.appendChild(b); } else td.textContent = it[0];
+    tr.appendChild(td);
+    for (var v=1; v<=5; v++){
+      var c = document.createElement("td"); c.className = "rate";
+      var lb = document.createElement("label"); lb.className = "opt";
+      var inp = document.createElement("input"); inp.type = "radio"; inp.name = "rate"+idx; inp.value = String(v);
+      inp.setAttribute("data-k","rate"+idx); inp.setAttribute("aria-label", it[0]+" คะแนน "+v);
+      var bx = document.createElement("span"); bx.className = "bx rd";
+      lb.appendChild(inp); lb.appendChild(bx); c.appendChild(lb); tr.appendChild(c);
+    }
+    rateBody.appendChild(tr);
+  });
+
+  /* ---------- helpers ---------- */
+  function autosize(ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+  function autosizeAll(){ $$("textarea", sheet).forEach(autosize); }
+  function syncBoxes(){
+    $$("label.opt", sheet).forEach(function(l){
+      var i = $("input", l), b = $(".bx", l);
+      if (i && b) b.classList.toggle("on", i.checked);
+    });
+  }
+  function setStatus(msg, isErr){ statusEl.textContent = msg || ""; statusEl.style.color = isErr ? "#c0392b" : ""; }
+
+  /* ---------- draft (auto-saved in this browser) ---------- */
+  var saveTimer = null;
+  function collect(){
+    var d = { rows: topicBody.children.length, v: {} };
+    $$("[data-k]", sheet).forEach(function(el){
+      var k = el.getAttribute("data-k");
+      if (el.type === "radio"){ if (el.checked) d.v[k] = el.value; }
+      else if (el.type === "checkbox"){ d.v[k] = el.checked; }
+      else d.v[k] = el.value;
+    });
+    return d;
+  }
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); }catch(e){}
+    }, 400);
+  }
+  function restore(){
+    var raw = null;
+    try{ raw = localStorage.getItem(DRAFT_KEY); }catch(e){}
+    if (!raw) return false;
+    var d; try{ d = JSON.parse(raw); }catch(e){ return false; }
+    if (!d || !d.v) return false;
+    while (topicBody.children.length < Math.min(d.rows || 3, MAX_ROWS)) addTopicRow();
+    $$("[data-k]", sheet).forEach(function(el){
+      var k = el.getAttribute("data-k");
+      if (!(k in d.v)) return;
+      if (el.type === "radio") el.checked = (d.v[k] === el.value);
+      else if (el.type === "checkbox") el.checked = !!d.v[k];
+      else el.value = d.v[k];
+    });
+    return true;
+  }
+
+  function limit(ta, max){
+    if (ta._upd) return;
+    ta.maxLength = max;
+    var c = document.createElement("div"); c.className = "cnt no-pdf";
+    ta.parentNode.appendChild(c);
+    ta._upd = function(){ var n = ta.value.length; c.textContent = n + " / " + max + " ตัวอักษร"; c.classList.toggle("full", n >= max); };
+    ta.addEventListener("input", ta._upd); ta._upd();
+  }
+  function refreshCounters(){ $$("textarea", sheet).forEach(function(t){ if (t._upd) t._upd(); }); }
+  var LIM = { "case":500, learn:700, impress:400, action:600, strength:400, suggest:400, next:400 };
+  Object.keys(LIM).forEach(function(k){ var t = $('[data-k="' + k + '"]', sheet); if (t) limit(t, LIM[k]); });
+  var restored = restore();
+  refreshCounters();
+  if (!$("[data-k=signdate]").value){
+    try{ $("[data-k=signdate]").value = new Date().toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"}); }catch(e){}
+  }
+  syncBoxes(); autosizeAll();
+  if (restored) setStatus("กู้คืนข้อมูลที่กรอกค้างไว้ในเบราว์เซอร์นี้แล้ว");
+
+  sheet.addEventListener("input", function(e){
+    if (e.target.tagName === "TEXTAREA") autosize(e.target);
+    save();
+  });
+  sheet.addEventListener("change", function(){ syncBoxes(); save(); });
+
+  /* narrow-screen layout toggle (on-screen only) */
+  function applyWidth(){ sheet.classList.toggle("narrow", sheet.getBoundingClientRect().width < 640); autosizeAll(); }
+  if (window.ResizeObserver) new ResizeObserver(applyWidth).observe(sheet); else window.addEventListener("resize", applyWidth);
+  applyWidth();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(autosizeAll);
+
+  /* ---------- clear ---------- */
+  var clearArmed = false, clearTimer = null;
+  $("#btnClear").addEventListener("click", function(){
+    var b = this;
+    if (!clearArmed){
+      clearArmed = true; b.textContent = "กดอีกครั้งเพื่อยืนยันการล้าง";
+      clearTimer = setTimeout(function(){ clearArmed = false; b.textContent = "ล้างแบบฟอร์ม"; }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed = false; b.textContent = "ล้างแบบฟอร์ม";
+    $$("[data-k]", sheet).forEach(function(el){
+      if (el.type === "radio" || el.type === "checkbox") el.checked = false; else el.value = "";
+    });
+    while (topicBody.children.length > 3) topicBody.removeChild(topicBody.lastElementChild);
+    try{ $("[data-k=signdate]").value = new Date().toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"}); }catch(e){}
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    syncBoxes(); autosizeAll(); refreshCounters(); setStatus("ล้างแบบฟอร์มแล้ว");
+  });
+
+  /* ---------- build static copy for PDF / print ---------- */
+  function buildStatic(){
+    var c = sheet.cloneNode(true);
+    c.removeAttribute("id"); c.classList.remove("narrow"); c.classList.add("pdf");
+    $$(".no-pdf", c).forEach(function(n){ n.parentNode.removeChild(n); });
+    var srcEls = $$("input, textarea", sheet), cloneEls = $$("input, textarea", c);
+    cloneEls.forEach(function(el, i){
+      var s = srcEls[i];
+      if (el.type === "radio" || el.type === "checkbox"){
+        var bx = el.parentNode.querySelector(".bx");
+        if (bx){ bx.classList.toggle("on", !!s.checked); if (s.checked){ var f = document.createElement("span"); f.className = "fill"; bx.appendChild(f); } }
+        el.parentNode.removeChild(el);
+      } else {
+        var d = document.createElement("div");
+        d.className = "val"; d.style.flex = "1 1 auto";
+        d.textContent = s.value && s.value.length ? s.value : "\u00a0";
+        if (el.classList.contains("fld")) d.style.borderBottom = "1px dotted #888";
+        el.parentNode.replaceChild(d, el);
+      }
+    });
+    $$("textarea", c).forEach(function(t){ t.parentNode.removeChild(t); });
+    return c;
+  }
+
+  function missingRequired(){
+    var miss = [];
+    if (!$("[data-k=name]").value.trim()) miss.push("ชื่อ - สกุล");
+    if (!$("[data-k=course]").value.trim()) miss.push("ชื่อหลักสูตร");
+    return miss;
+  }
+  function validateAll(){
+    $$(".invalid").forEach(function(n){ n.classList.remove("invalid"); });
+    var bad = [];
+    $$("input.fld, textarea", sheet).forEach(function(el){ if (!el.value.trim()) bad.push(el); });
+    var seen = {};
+    $$('input[type=radio]', sheet).forEach(function(r){
+      if (seen[r.name]) return; seen[r.name] = 1;
+      var any = $$('input[name="' + r.name + '"]', sheet).some(function(x){ return x.checked; });
+      if (!any) bad.push(r.name.indexOf("rate") === 0 ? r.closest("tr") : r.closest("td, h3"));
+    });
+    var cbs = $$('input[type=checkbox]', sheet);
+    if (cbs.length && !cbs.some(function(c){ return c.checked; })) bad.push(cbs[0].closest("p"));
+    bad.forEach(function(n){ n.classList.add("invalid"); });
+    if (bad.length){
+      try{ bad[0].scrollIntoView({ behavior:"smooth", block:"center" }); }catch(e){}
+      setStatus("ยังกรอกไม่ครบ เหลืออีก " + bad.length + " ช่อง (ช่องที่ยังไม่ได้กรอกจะเป็นสีแดง)", true);
+      return false;
+    }
+    setStatus("");
+    return true;
+  }
+  sheet.addEventListener("input", function(e){ var g = e.target.closest(".invalid"); if (g) g.classList.remove("invalid"); });
+  sheet.addEventListener("change", function(e){ var g = e.target.closest(".invalid"); if (g) g.classList.remove("invalid"); });
+  sheet.addEventListener("change", function(e){
+    var t = e.target, k = t.getAttribute && t.getAttribute("data-k");
+    if (t.type !== "checkbox" || !k || k.indexOf("att_") !== 0 || !t.checked) return;
+    $$('input[type=checkbox][data-k^="att_"]', sheet).forEach(function(o){
+      if (o !== t && (k === "att_none" || o.getAttribute("data-k") === "att_none")) o.checked = false;
+    });
+    syncBoxes(); save();
+  });
+  function safeName(s){ return String(s).replace(/[\\\/:*?"<>|\r\n\t]+/g," ").replace(/\s+/g," ").trim().slice(0,40); }
+
+  /* ---------- export PDF ---------- */
+  /* ---------- Thai word-break hints (zero-width spaces) so wrapped Thai lines are drawn correctly in the PDF ---------- */
+  var seg = null;
+  try{ if (window.Intl && Intl.Segmenter) seg = new Intl.Segmenter("th", { granularity:"word" }); }catch(e){ seg = null; }
+  function thaiBreak(root){
+    if (!seg) return root;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function(t){
+      var v = t.nodeValue;
+      if (!/[\u0E00-\u0E7F]/.test(v)) return;
+      var out = [];
+      var it = seg.segment(v)[Symbol.iterator](), r;
+      while (!(r = it.next()).done) out.push(r.value.segment);
+      t.nodeValue = out.join("\u200b");
+    });
+    return root;
+  }
+
+  /* ---------- own pagination: never split a block across two PDF pages ---------- */
+  var PAGE_W_PX = 698;                       /* 184.6 mm content width at 96 dpi */
+  var PAGE_H_PX = Math.floor(PAGE_W_PX * 2 * 271.6 / 184.6) / 2;  /* exact page pitch used when the PDF image is sliced (scale 2) */
+  var SAFE_PX = 8;
+  function paginate(node){
+    var host = document.createElement("div");
+    host.style.cssText = "position:absolute;left:0;top:0;width:" + PAGE_W_PX + "px;visibility:hidden;pointer-events:none;";
+    document.body.appendChild(host); host.appendChild(node);
+    var atoms = [];
+    Array.prototype.slice.call(node.children).forEach(function(ch){
+      if (ch.classList.contains("blk") && ch.getBoundingClientRect().height > PAGE_H_PX * 0.85){
+        $$("tbody tr", ch).forEach(function(tr){ atoms.push(tr); });
+      } else atoms.push(ch);
+    });
+    var top0 = node.getBoundingClientRect().top;
+    atoms.forEach(function(a){
+      var r = a.getBoundingClientRect(), y = r.top - top0, h = r.height;
+      if (h >= PAGE_H_PX) return;
+      var page = Math.floor(y / PAGE_H_PX);
+      if (y + h > (page + 1) * PAGE_H_PX - SAFE_PX){
+        var push = (page + 1) * PAGE_H_PX - y;
+        var sp;
+        if (a.tagName === "TR"){
+          sp = document.createElement("tr");
+          var td = document.createElement("td"); td.colSpan = a.children.length;
+          td.style.cssText = "border:0;padding:0;height:" + push + "px;background:#fff;";
+          sp.appendChild(td);
+        } else {
+          sp = document.createElement("div"); sp.style.height = push + "px";
+        }
+        a.parentNode.insertBefore(sp, a);
+      }
+    });
+    host.removeChild(node);
+    document.body.removeChild(host);
+    return node;
+  }
+
+  var busy = false;
+  $("#btnPdf").addEventListener("click", async function(){
+    if (busy) return;
+    if (!validateAll()) return;
+    if (typeof html2pdf === "undefined"){ setStatus("โหลดตัวสร้าง PDF ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ หรือใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF", true); return; }
+    var btn = this; var sx = window.scrollX, sy = window.scrollY; window.scrollTo(0,0); busy = true; btn.disabled = true; var label = btn.textContent; btn.textContent = "กำลังสร้าง PDF...";
+    setStatus("กำลังสร้างไฟล์ PDF โปรดรอสักครู่");
+    try{
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      var node = buildStatic();
+      node.style.setProperty("--fs", hasTH ? "16pt" : "13.5pt");
+      node.style.width = PAGE_W_PX + "px";
+      thaiBreak(node);
+      node = paginate(node);
+      var opt = {
+        margin: [12.7,12.7,12.7,12.7],
+        image: { type:"jpeg", quality:0.96 },
+        html2canvas: { scale:2, useCORS:true, backgroundColor:"#ffffff", scrollX:0, scrollY:0, windowWidth:document.documentElement.clientWidth },
+        jsPDF: { unit:"mm", format:"a4", orientation:"portrait", compress:true },
+        pagebreak: { mode:[] }
+      };
+      var blob = await html2pdf().set(opt).from(node).outputPdf("blob");
+      var fname = "แบบฟอร์มสรุปผลการอบรม_" + safeName($("[data-k=name]").value) + "_" + safeName($("[data-k=course]").value) + ".pdf";
+      var dl = null;
+      try{ if (typeof claude !== "undefined" && claude.use) dl = await claude.use("downloads"); }catch(e){ dl = null; }
+      if (dl){
+        try{
+          await dl.save({ filename: fname, data: blob });
+          setStatus("บันทึกไฟล์ PDF เรียบร้อย");
+        }catch(err){
+          if (err && err.code === "declined") setStatus("ยกเลิกการบันทึกไฟล์");
+          else setStatus("บันทึกไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง หรือใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF", true);
+        }
+      } else {
+        /* normal website (e.g. GitHub Pages): standard browser download */
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+        setStatus("บันทึกไฟล์ PDF เรียบร้อย");
+      }
+    }catch(e){
+      setStatus("สร้าง PDF ไม่สำเร็จ ลองใหม่อีกครั้ง หรือใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF", true);
+    }finally{
+      busy = false; btn.disabled = false; btn.textContent = label; window.scrollTo(sx, sy);
+    }
+  });
+
+  /* ---------- print (also: save as PDF from the print dialog) ---------- */
+  $("#btnPrint").addEventListener("click", function(){
+    if (!validateAll()) return;
+    var host = $("#printHost");
+    host.textContent = "";
+    var node = buildStatic();
+    node.style.setProperty("--fs", hasTH ? "16pt" : "13.5pt");
+    thaiBreak(node);
+    host.appendChild(node);
+    var clean = function(){ host.textContent = ""; window.removeEventListener("afterprint", clean); };
+    window.addEventListener("afterprint", clean);
+    try{ window.print(); }catch(e){ setStatus("เบราว์เซอร์นี้ไม่อนุญาตให้พิมพ์จากหน้านี้ ลองใช้ปุ่ม “ส่งออกเป็น PDF”", true); clean(); }
+  });
+})();
+</script>
+</body>
+</html>
